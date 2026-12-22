@@ -40,7 +40,7 @@ import { SEUIL_DORMANCE_JOURS, estDormante, etatDormance, maturitesDuCatalogue, 
 // Renovate, pairs du socle, journal — ont leurs règles pures à part, hors de la
 // page. Voir `scripts/collecte.mjs`.
 import { causesDependabot, derniereDeSerie, entreeDe, espacesDeTravail, etatChecks, etatProd, fluxAtom, fugacesDe, idsDependabot, journalMisAJour, lisTableauRenovate, nomsEnvManifest, pairsDures, PUBLICATION_AUTOMATIQUE, plafondEngines, precacheDe, referencesDe, resumeEnvManifest, resumeRuleset, scanningDepuisReponse, socleDeReference, unitesDeLArbre, verrouilleesDe, versionNvmrc } from './collecte.mjs'
-import { lireRulesetsDepot, paginerJson } from './reseau.mjs'
+import { fetchTenace, lireRulesetsDepot, paginerJson } from './reseau.mjs'
 // Les pages publiées en double entre les sites : règles pures et seuil mesuré.
 import { bardeaux, groupesDeDoublons, proprietaire, texteRedige, titreDe, urlsDuPlan } from './doublons.mjs'
 import { PLAFOND_FICHIERS, SOCLE_PAQUET, VERSION_MESURE, brutsDepuisFichiers, estReutilisable, fichiersAScanner, fichiersDuSocle, grapheDuSocle, importesDe, offreDuSocle, outilsDuReutilisable, rattache, usageReprenable } from './socle-usage.mjs'
@@ -98,7 +98,7 @@ async function api(chemin, { brut = false, silence404 = false } = {}) {
   const url = chemin.startsWith('http') ? chemin : API + chemin
   for (let essai = 1; essai <= 4; essai++) {
     appels++
-    const res = await fetch(url, {
+    const res = await fetchTenace(url, {
       headers: {
         authorization: `Bearer ${JETON}`,
         accept: brut ? 'application/vnd.github.raw' : 'application/vnd.github+json',
@@ -151,7 +151,7 @@ async function apiFacultatif(chemin) {
 // les fichiers passent par raw.githubusercontent : hors quota d'API et sans
 // la limite de 1 Mo de l'API contents (un package-lock la dépasse souvent)
 async function fichier(nwo, branche, chemin) {
-  const res = await fetch(`https://raw.githubusercontent.com/${nwo}/${branche}/${chemin}`, {
+  const res = await fetchTenace(`https://raw.githubusercontent.com/${nwo}/${branche}/${chemin}`, {
     headers: { authorization: `Bearer ${JETON}`, 'user-agent': 'parc-dashboard' },
   })
   if (!res.ok) return null
@@ -1500,7 +1500,7 @@ async function copierModulesCommande(dossier) {
     let texte = null
     for (const ref of ['main']) {
       const url = `https://raw.githubusercontent.com/${COMPTE}/dev-pwa-config/${ref}/command.js`
-      const r = await fetch(url, {
+      const r = await fetchTenace(url, {
         headers: JETON ? { Authorization: `Bearer ${JETON}`, 'User-Agent': 'parc-dashboard' } : { 'User-Agent': 'parc-dashboard' },
       })
       if (r.ok) {
